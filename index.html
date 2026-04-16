@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday abdo </title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #050505;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        #matrix-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            opacity: 0.6;
+        }
+
+        #ui-container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            width: 90%;
+        }
+
+        .start-btn {
+            font-size: 100px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            filter: drop-shadow(0 0 20px #bf5af2);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .fade-text {
+            font-size: 3.5rem;
+            font-weight: 900;
+            /* لون الخط مختلف عن الماتريكس: تدرج أبيض وسماوي */
+            background: linear-gradient(to bottom, #ffffff, #5ac8fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(90, 200, 250, 0.5);
+            opacity: 0;
+            display: none;
+        }
+
+        /* الصفحة النهائية */
+        #final-page {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeInFinal 2s ease-in forwards;
+        }
+
+        .final-message {
+            font-size: 2rem;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 40px rgba(191, 90, 242, 0.3);
+            max-width: 500px;
+            line-height: 1.5;
+        }
+
+        @keyframes reveal {
+            0% { opacity: 0; transform: translateY(30px); filter: blur(10px); }
+            20% { opacity: 1; transform: translateY(0); filter: blur(0); }
+            80% { opacity: 1; transform: translateY(0); filter: blur(0); }
+            100% { opacity: 0; transform: translateY(-30px); filter: blur(10px); }
+        }
+
+        @keyframes fadeInFinal {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .animate { display: block; animation: reveal 3s ease-in-out forwards; }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix-canvas"></canvas>
+
+    <div id="ui-container">
+        <div id="start-btn" class="start-btn" onclick="startExperience()">🎂</div>
+        <h1 id="msg-text" class="fade-text"></h1>
+
+        <div id="final-page">
+            <div class="final-message">
+                <h2 style="color: #bf5af2; margin-top: 0;"> الى احن و الطف شخص </h2>
+                <p> كُل عام وأنت بألف خير عبودات 
+عقبال ال 100 عام 
+وإن شاء تكون سنة حلوة وبداية لأشياء وإنجازات حلوة بحياتك ويارب أشوفك بأعلى المراتب .</p>
+                <div style="font-size: 50px;">❤️</div>
+                <p style="font-size: 1.2rem; margin-bottom: 0;"> من مروة </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const alphabet = "HBD1010101HAPPYBIRTHDAY";
+        const fontSize = 18;
+        const columns = canvas.width / fontSize;
+        const rainDrops = Array.from({ length: columns }).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // لون الماتريكس: بنفسجي نيون
+            ctx.fillStyle = '#bf5af2'; 
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < rainDrops.length; i++) {
+                const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+                ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
+
+                if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    rainDrops[i] = 0;
+                }
+                rainDrops[i]++;
+            }
+        }
+
+        const messages = [
+            "Happy Birthday",
+            "To My Dearest",
+            "And Best Friend"
+        ];
+        let msgIndex = 0;
+
+        function startExperience() {
+            document.getElementById('start-btn').style.display = 'none';
+            setInterval(drawMatrix, 40);
+            showNextMessage();
+        }
+
+        function showNextMessage() {
+            const textElement = document.getElementById('msg-text');
+            if (msgIndex < messages.length) {
+                textElement.innerText = messages[msgIndex];
+                textElement.classList.remove('animate');
+                void textElement.offsetWidth; 
+                textElement.classList.add('animate');
+                
+                msgIndex++;
+                setTimeout(showNextMessage, 3000);
+            } else {
+                setTimeout(() => {
+                    textElement.style.display = 'none';
+                    document.getElementById('final-page').style.display = 'flex';
+                }, 1000);
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html
